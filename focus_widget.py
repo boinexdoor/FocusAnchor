@@ -803,6 +803,7 @@ class Widget:
         if self._todo_busy:
             return
         self._todo_busy = True
+        self.log("提取待办：暂停监测与聊天检测")
         threading.Thread(target=self._todo_worker, daemon=True).start()
 
     def _todo_worker(self):
@@ -920,6 +921,7 @@ class Widget:
                                           "alert", 6, None, True)))
         finally:
             self._todo_busy = False
+            self.log("提取待办：结束，恢复监测")
 
     def _write_todo_doc(self, todos, plan, source):
         d = Path.home() / "Desktop"
@@ -1321,7 +1323,7 @@ class Widget:
     def loop(self):
         while self.running and not self.stop_event.is_set():
             interval = self._interval_seconds()
-            if time.time() < self.snooze_until or self._away:
+            if time.time() < self.snooze_until or self._away or self._todo_busy:
                 self.stop_event.wait(2)
                 continue
             self.analyze_once()
