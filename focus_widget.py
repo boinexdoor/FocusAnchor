@@ -31,8 +31,6 @@ from PIL import Image, ImageDraw, ImageFilter, ImageTk
 # 智谱 glm-4.6v（付费 106B，约 0.002 元/次）；想省钱换成 "glm-4.6v-flash"。
 # 这三行故意不读环境变量：旧环境变量曾把 4.6v 悄悄覆盖成 flash。
 API_KEY = os.getenv("LLM_API_KEY", "")   # 填你自己的智谱 API Key，或设置环境变量 LLM_API_KEY
-if not API_KEY:
-    API_KEY = "在这里填你的智谱APIKey"
 BASE_URL = "https://open.bigmodel.cn/api/paas/v4"
 MODEL = "glm-4.6v"
 GOAL = "写代码"
@@ -1561,6 +1559,10 @@ class Panel(tk.Toplevel):
                   bg=ACCENT, fg="#FFFFFF", relief="flat", font=(SANS, 10, "bold"),
                   padx=16, pady=6, activebackground="#3F59E8",
                   activeforeground="#FFFFFF", bd=0, cursor="hand2").pack(side="left")
+        tk.Button(row2, text="保存", command=self.on_save,
+                  bg="#FFFFFF", fg=INK, relief="flat", font=(SANS, 10),
+                  padx=12, pady=6, activebackground="#EFEBE1", bd=0,
+                  cursor="hand2").pack(side="left", padx=(8, 0))
         tk.Button(row2, text="停止", command=self.on_stop,
                   bg="#FFFFFF", fg=INK, relief="flat", font=(SANS, 10),
                   padx=14, pady=6, activebackground="#EFEBE1", bd=0,
@@ -1570,6 +1572,8 @@ class Panel(tk.Toplevel):
                   padx=12, pady=6, activebackground="#EEF1FF", bd=0,
                   cursor="hand2").pack(side="left")
 
+        self._flash_text = ""
+        self._flash_until = 0.0
         self.stat = tk.Label(self, text="", bg="#F7F4EC", fg=SOFT, font=(SANS, 9),
                              anchor="w", justify="left")
         self.stat.pack(fill="x", padx=pad, pady=(14, 0))
@@ -1578,7 +1582,8 @@ class Panel(tk.Toplevel):
                  bg="#F7F4EC", fg=MUTED, font=(SANS, 8)).pack(side="bottom", pady=12)
         self.refresh()
 
-    def on_start(self):
+    def _apply(self):
+        """把输入框里的目标/间隔应用到程序并写盘，不启动监测。"""
         self.app.goal = self.goal.get().strip() or GOAL
         try:
             self.app.interval = max(10, int(float(self.interval.get())))
@@ -1588,6 +1593,17 @@ class Panel(tk.Toplevel):
         self.interval.insert(0, str(self.app.interval))
         save_config({"x": self.app.root.winfo_x(), "y": self.app.root.winfo_y(),
                      "goal": self.app.goal, "interval": self.app.interval})
+        return self.app.goal
+
+    def on_save(self):
+        goal = self._apply()
+        self.app.log("已保存目标：%s（间隔 %d 秒）" % (goal, self.app.interval))
+        self._flash_text = "已保存 ✓ 目标：%s" % goal[:14]
+        self._flash_until = time.time() + 3
+        self.refresh()
+
+    def on_start(self):
+        self._apply()
         self.app.start()
         self.refresh()
 
@@ -1599,8 +1615,11 @@ class Panel(tk.Toplevel):
         if not self.winfo_exists():
             return
         s = self.app.stats
-        self.hint.configure(text=("监测中 · 每 %d 秒" % self.app._interval_seconds())
-                            if self.app.running else "未开始")
+        if time.time() < self._flash_until:
+            self.hint.configure(text=self._flash_text)
+        else:
+            self.hint.configure(text=("监测中 · 每 %d 秒" % self.app._interval_seconds())
+                                if self.app.running else "未开始")
         self.stat.configure(text="今日 检测 %d 次 · 走神 %d 次\n上次：%s"
                             % (s["count"], s["off"], self.app._last_text()))
         try:
