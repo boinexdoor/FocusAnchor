@@ -1,0 +1,8 @@
+﻿__pycache__/
+*.pyc
+app.log
+config.json
+memo.json
+history.jsonl
+.focusanchor.lock
+*.zip
