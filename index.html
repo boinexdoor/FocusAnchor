@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>专注锚 FocusAnchor · 桌面上的一只小猫</title>
+<style>
+  :root{
+    --bg:#0f1118;
+    --bg2:#141824;
+    --card:#1a1f2c;
+    --line:#262c3c;
+    --text:#f2f4fa;
+    --muted:#9aa3bc;
+    --accent:#6c8cff;
+    --amber:#f2a65b;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  img{max-width:100%}
+  body{overflow-x:hidden}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+    line-height:1.7;-webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  .nav{position:sticky;top:0;z-index:10;background:rgba(15,17,24,.82);
+    backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.5px}
+  .brand i{width:10px;height:10px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 14px var(--accent);display:inline-block}
+  .nav nav a{margin-left:22px;color:var(--muted);font-size:14px}
+  .nav nav a:hover{color:var(--text)}
+  .hero{padding:76px 0 40px;display:grid;grid-template-columns:1.15fr .85fr;
+    gap:30px;align-items:center}
+  .tag{display:inline-block;font-size:13px;color:var(--accent);
+    border:1px solid rgba(108,140,255,.35);border-radius:999px;
+    padding:4px 12px;margin-bottom:18px;letter-spacing:.5px}
+  h1{font-size:52px;line-height:1.2;margin:0 0 18px;letter-spacing:-.5px}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{color:var(--muted);font-size:17px;margin:0 0 30px;max-width:30em}
+  .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:12px;
+    font-size:15px;font-weight:600;border:1px solid transparent;transition:.18s}
+  .btn-primary{background:var(--accent);color:#0b0d12}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(108,140,255,.35)}
+  .btn-ghost{border-color:var(--line);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .hero-cat{position:relative;display:flex;justify-content:center}
+  .hero-cat img{width:100%;max-width:330px;filter:drop-shadow(0 26px 40px rgba(0,0,0,.55))}
+  .hero-cat::before{content:"";position:absolute;width:300px;height:300px;top:12%;left:6%;
+    background:radial-gradient(circle,rgba(108,140,255,.28),transparent 66%);
+    filter:blur(10px);z-index:-1}
+  section{padding:64px 0}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:30px}
+  .sec-head h2{font-size:28px;margin:0}
+  .sec-head span{color:var(--muted);font-size:14px}
+  .grid{display:grid;gap:18px}
+  .grid > *,.shots > *,.team > *{min-width:0}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px;transition:.2s}
+  .card:hover{border-color:rgba(108,140,255,.45);transform:translateY(-2px)}
+  .card h3{margin:0 0 8px;font-size:17px}
+  .card p{margin:0;color:var(--muted);font-size:14.5px}
+  .num{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:1px}
+  .shots{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .shot{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:12px;text-align:center}
+  .shot img{width:100%;height:320px;object-fit:contain;background:#12151f;
+    border-radius:10px;display:block}
+  .shot span{display:block;margin-top:10px;font-size:13px;color:var(--muted)}
+  .todo{background:#12151f;border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px 24px;font-size:14.5px;line-height:1.9;color:#cfd6e8;overflow-x:auto}
+  .todo b{color:var(--text)}
+  .todo .due{color:var(--amber)}
+  .todo .muted{color:var(--muted)}
+  .steps{counter-reset:s}
+  .step{display:flex;gap:16px;padding:16px 0;border-bottom:1px dashed var(--line)}
+  .step:last-child{border-bottom:0}
+  .step .n{flex:0 0 32px;height:32px;border-radius:50%;background:rgba(108,140,255,.14);
+    color:var(--accent);display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:14px}
+  .step b{display:block;margin-bottom:2px}
+  .step p{margin:0;color:var(--muted);font-size:14px}
+  .team{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .member{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px;text-align:center}
+  .member b{display:block;font-size:16px;margin-bottom:6px}
+  .role{display:inline-block;font-size:12px;color:var(--accent);
+    background:rgba(108,140,255,.12);border-radius:999px;padding:3px 10px}
+  footer{border-top:1px solid var(--line);padding:36px 0;color:var(--muted);font-size:13px}
+  footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  @media (max-width:860px){
+    h1{font-size:38px}
+    .hero{grid-template-columns:1fr;padding-top:46px}
+    .hero-cat{order:-1}
+    .hero-cat img{max-width:230px}
+    .g3,.g2{grid-template-columns:1fr}
+    .shots{grid-template-columns:repeat(2,1fr)}
+    .shot img{height:240px}
+    .team{grid-template-columns:repeat(2,1fr)}
+    section{padding:46px 0}
+    .nav nav{display:none}
+    .hero,.hero-cat,.lead,h1,.sec-head{max-width:100%;min-width:0}
+    .hero-cat::before{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <div class="brand"><i></i>专注锚 FocusAnchor</div>
+    <nav>
+      <a href="#features">功能</a>
+      <a href="#shots">效果</a>
+      <a href="#todo">待办提取</a>
+      <a href="#start">使用</a>
+      <a href="#team">团队</a>
+      <a href="https://github.com/boinexdoor/FocusAnchor" target="_blank">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <span class="tag">桌面专注助手 · Windows</span>
+      <h1>桌面上的一只小猫<br>替你<em>看着专注</em></h1>
+      <p class="lead">它安静地看着你的屏幕：走神时用一句话提醒你，也帮你把聊天里散落的事情，整理成桌面上的一份待办。</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/boinexdoor/FocusAnchor/archive/refs/heads/main.zip">下载体验</a>
+        <a class="btn btn-ghost" href="#features">看看它能做什么</a>
+      </div>
+    </div>
+    <div class="hero-cat">
+      <img src="assets/character-right.png" alt="专注锚的小猫">
+    </div>
+  </section>
+</div>
+
+<div class="wrap" id="features">
+  <section>
+    <div class="sec-head"><h2>它能做什么</h2><span>五个能力，围绕同一件事：让你回到正在做的事</span></div>
+    <div class="grid g3">
+      <div class="card"><div class="num">01</div><h3>定时看屏</h3>
+        <p>每分钟截一次屏，视觉模型判断你是在做目标的事，还是在走神。</p></div>
+      <div class="card"><div class="num">02</div><h3>气泡提醒</h3>
+        <p>走神时只冒一句「走神了？」，带两个按钮，不弹窗、不打断。</p></div>
+      <div class="card"><div class="num">03</div><h3>聊天检测</h3>
+        <p>识别到在聊天先复查一次，连续两次才提醒，减少误报。</p></div>
+      <div class="card"><div class="num">04</div><h3>离开 / 回来</h3>
+        <p>人不在就自动暂停；回来时一句话把上下文接上，不用重新回忆。</p></div>
+      <div class="card"><div class="num">05</div><h3>AI 待办提取</h3>
+        <p>右键一下，它翻聊天记录找出「你要做的事」，写到桌面的待办清单。</p></div>
+      <div class="card"><div class="num">06</div><h3>形象随状态变化</h3>
+        <p>认真时左右摆头，走神时换成皱眉捂头的样子——状态一眼就能看懂。</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="wrap" id="shots">
+  <section>
+    <div class="sec-head"><h2>真实的样子</h2><span>不占地方，信息都在气泡里</span></div>
+    <div class="shots">
+      <div class="shot"><img src="docs/screenshot-idle.png" alt="待机"><span>待机：看书的猫</span></div>
+      <div class="shot"><img src="docs/screenshot-work.png" alt="监测中"><span>监测中：左右摆头</span></div>
+      <div class="shot"><img src="docs/screenshot-alert.png" alt="走神"><span>走神：皱眉捂头</span></div>
+      <div class="shot"><img src="docs/screenshot-return.png" alt="回来"><span>回来：一句话接上</span></div>
+    </div>
+  </section>
+</div>
+
+<div class="wrap" id="todo">
+  <section>
+    <div class="sec-head"><h2>顺手把待办记下来</h2><span>右键「提取待办」，它自己往上翻聊天记录</span></div>
+    <div class="todo">
+<b>专注锚 · 待办提取</b><br>
+<span class="muted">2026-12-08 20:51 · 从聊天里提取 3 条 · 窗口：QQ</span><br><br>
+1. 填写情况收集.xlsx<br>
+&nbsp;&nbsp;截止：<span class="due">2026-12-09 12:00</span><br>
+&nbsp;&nbsp;原话：请符合以上条件的同学完成《情况收集.xlsx》填<br><br>
+2. 完成医保缴费登记工作<br>
+&nbsp;&nbsp;原话：请同学们及时完成医保缴费登记工作<br><br>
+3. 登记上传缴费凭证<br>
+&nbsp;&nbsp;原话：及时到学工平台登记上传缴费凭证<br><br>
+<span class="muted">接下来怎么做</span><br>
+- 先做《情况收集.xlsx》，截止 12-09 12:00，10–15 分钟<br>
+- 接着完成医保缴费登记，登录系统提交，15–20 分钟<br>
+- 最后上传缴费凭证，拍照后上传，5–10 分钟
+    </div>
+  </section>
+</div>
+
+<div class="wrap" id="start">
+  <section>
+    <div class="sec-head"><h2>怎么用</h2><span>三步，三分钟</span></div>
+    <div class="grid g2">
+      <div class="steps">
+        <div class="step"><div class="n">1</div><div><b>下载并解压</b>
+          <p>需要 Windows 和 Python 3.13，解压后双击 启动.bat。</p></div></div>
+        <div class="step"><div class="n">2</div><div><b>填一个模型 Key</b>
+          <p>在 focus_widget.py 里填自己的智谱 API Key（glm-4.6v）。</p></div></div>
+        <div class="step"><div class="n">3</div><div><b>右键开始监测</b>
+          <p>右键小猫 → 设置 → 写目标 → 开始监测。之后它自己看着。</p></div></div>
+      </div>
+      <div class="card">
+        <h3>适合谁</h3>
+        <p>坐在桌前学习、写代码、写论文的人。它不替你学习，只是在你分心的时候，轻轻拉你一下。</p>
+        <h3 style="margin-top:18px">用到的 AI</h3>
+        <p>开发过程用 DeepSeek Harness；运行时用智谱 GLM-4.6V 看屏幕、判断专注、提取待办。</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="wrap" id="team">
+  <section>
+    <div class="sec-head"><h2>团队</h2><span>四个人，四条线</span></div>
+    <div class="team">
+      <div class="member"><b>邱俊树</b><span class="role">代码</span></div>
+      <div class="member"><b>庄美鑫</b><span class="role">创意</span></div>
+      <div class="member"><b>戴婧怡</b><span class="role">美工</span></div>
+      <div class="member"><b>李昕怡</b><span class="role">策划</span></div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div>专注锚 FocusAnchor · 桌面专注助手</div>
+    <div>让一只小猫，替你看一会儿屏幕。</div>
+  </div>
+</footer>
+
+</body>
+</html>
