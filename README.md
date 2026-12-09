@@ -44,7 +44,8 @@
 pip install -r requirements.txt
 ```
 
-1. 填自己的智谱 API Key（glm-4.6v）：设置环境变量 `LLM_API_KEY`，或直接改 `focus_widget.py` 第 33 行。
+1. 填自己的智谱 API Key（glm-4.6v）：双击 **`填写APIKey.py`**，粘贴后点「保存」即可；
+   也可以设置环境变量 `LLM_API_KEY`，或直接改 `focus_widget.py` 第 33 行。
 2. 双击 `启动.bat`，或执行 `python focus_widget.py`。
 3. 右键小猫打开设置，填目标、间隔，点「开始监测」。
 
