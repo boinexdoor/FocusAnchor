@@ -476,6 +476,18 @@ def idle_seconds() -> float:
         return 0.0
 
 
+def away_text(sec: float) -> str:
+    """把离开了多久说成人话：1 分钟内报秒，1 小时内报分钟，再长报小时。"""
+    sec = max(1.0, float(sec))
+    if sec < 90:
+        return "%d 秒" % int(sec)
+    mins = int(round(sec / 60))
+    if mins < 60:
+        return "%d 分钟" % mins
+    hours, rest = mins // 60, mins % 60
+    return ("%d 小时" % hours) if rest == 0 else ("%d 小时 %d 分钟" % (hours, rest))
+
+
 def load_config() -> dict:
     try:
         return json.loads(CONFIG_FILE.read_text(encoding="utf-8-sig"))
@@ -536,6 +548,11 @@ class Widget:
             phys_w, phys_h = root.winfo_screenwidth(), root.winfo_screenheight()
         x = int(cfg.get("x", phys_w - self.W - 16))
         y = int(cfg.get("y", phys_h - self.H - 104))
+        # 记忆的位置如果在屏幕外（换过分辨率/拔过显示器），回到默认位置
+        if x < 0 or y < 0 or x > phys_w - self.W or y > phys_h - self.H:
+            x = phys_w - self.W - 16
+            y = phys_h - self.H - 104
+            self._pos_reset = True
         root.geometry("%dx%d+%d+%d" % (self.W, self.H, x, y))
 
         self.mood = "idle"
@@ -976,12 +993,17 @@ class Widget:
             self.ui_queue.put(("mood", ("rest", "离开")))
         elif self._away and (idle < 5.0 or idle < prev - 0.5):
             self._away = False
-            gone = max(1, int(round((time.time() - self._away_at) / 60)))
-            self.log("回来了（离开了 %d 分钟）" % gone)
+            gone_sec = max(1.0, time.time() - self._away_at)
+            self.log("回来了（离开了 %s）" % away_text(gone_sec))
             self.ui_queue.put(("mood", ("work" if self.running else "idle",
                                         "专注中" if self.running else "空闲")))
-            lines = ["你离开了 %d 分钟" % gone]
-            tip = self._memo or self._last_seen()
+            lines = ["你离开了 %s" % away_text(gone_sec)]
+            fresh_memo = self._memo and (time.time() - self._memo_at) < 600
+            if fresh_memo:
+                tip = "%s %s" % (datetime.fromtimestamp(self._memo_at).strftime("%H:%M"),
+                                 self._memo)
+            else:
+                tip = self._last_seen() or self._memo
             if tip:
                 lines.append(tip)
             self.ui_queue.put(("bubble", ("回来啦", lines, "info", BUBBLE_KEEP, None)))
